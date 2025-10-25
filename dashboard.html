@@ -1,0 +1,1268 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard - Traffic Management System</title>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ctext y='48' font-size='48'%3E%F0%9F%9A%A6%3C/text%3E%3C/svg%3E">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+        }
+
+        .navbar {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            padding: 1rem 2rem;
+            box-shadow: 0 2px 20px rgba(0, 0, 0, 0.1);
+            position: fixed;
+            top: 0;
+            width: 100%;
+            z-index: 1000;
+        }
+
+        .nav-container {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        .logo {
+            font-size: 1.8rem;
+            font-weight: bold;
+            color: #333;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 2rem;
+            list-style: none;
+        }
+
+        .nav-links a {
+            text-decoration: none;
+            color: #333;
+            font-weight: 500;
+            transition: color 0.3s ease;
+        }
+
+        .nav-links a:hover {
+            color: #667eea;
+        }
+
+        /* Sidebar layout */
+        .layout {
+            display: grid;
+            grid-template-columns: 260px 1fr;
+            gap: 1.5rem;
+            align-items: start;
+        }
+
+        .sidebar {
+            position: sticky;
+            top: 90px; /* below navbar */
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            border-radius: 16px;
+            padding: 1rem;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.08);
+            height: fit-content;
+        }
+
+        .sidebar h3 {
+            font-size: 1rem;
+            color: #444;
+            margin-bottom: 0.75rem;
+        }
+
+        .sidebar ul {
+            list-style: none;
+        }
+
+        .sidebar li a {
+            display: block;
+            padding: 0.6rem 0.8rem;
+            border-radius: 10px;
+            text-decoration: none;
+            color: #333;
+            font-weight: 500;
+        }
+
+        .sidebar li a:hover {
+            background: rgba(102, 126, 234, 0.12);
+            color: #4a56d3;
+        }
+
+        .main-content {
+            padding: 6rem 2rem 2rem;
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        .hero {
+            text-align: center;
+            color: white;
+            margin-bottom: 3rem;
+        }
+
+        .hero h1 {
+            font-size: 3.5rem;
+            margin-bottom: 1rem;
+            font-weight: 700;
+        }
+
+        .hero p {
+            font-size: 1.3rem;
+            margin-bottom: 3rem;
+            opacity: 0.9;
+        }
+
+        .vehicle-logos {
+            display: flex;
+            justify-content: center;
+            gap: 3rem;
+            margin: 3rem 0;
+            flex-wrap: wrap;
+        }
+
+        .vehicle-icon {
+            background: rgba(255, 255, 255, 0.1);
+            padding: 2rem;
+            border-radius: 20px;
+            backdrop-filter: blur(10px);
+            transition: transform 0.3s ease, background 0.3s ease;
+            cursor: pointer;
+        }
+
+        .vehicle-icon:hover {
+            transform: translateY(-5px);
+            background: rgba(255, 255, 255, 0.2);
+        }
+
+        .vehicle-icon i {
+            font-size: 3rem;
+            margin-bottom: 1rem;
+            display: block;
+        }
+
+        .vehicle-icon h3 {
+            font-size: 1.1rem;
+            font-weight: 600;
+        }
+
+        .features {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            padding: 3rem;
+            margin: 3rem 0;
+            text-align: left;
+        }
+
+        .features h2 {
+            text-align: center;
+            margin-bottom: 2rem;
+            font-size: 2.5rem;
+        }
+
+        .feature-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 2rem;
+        }
+
+        .feature-item {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .feature-item i {
+            font-size: 2rem;
+            color: #ffd700;
+        }
+
+        .feature-item div h3 {
+            margin-bottom: 0.5rem;
+        }
+
+        .feature-item div p {
+            opacity: 0.8;
+        }
+
+        .dashboard-header {
+            text-align: center;
+            color: white;
+            margin-bottom: 3rem;
+        }
+
+        .dashboard-header h1 {
+            font-size: 3rem;
+            margin-bottom: 1rem;
+        }
+
+        .dashboard-header p {
+            font-size: 1.2rem;
+            opacity: 0.9;
+        }
+
+        .dashboard-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 2rem;
+            margin-bottom: 3rem;
+        }
+
+        .card {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            padding: 2rem;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+
+        .card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 12px 40px rgba(0, 0, 0, 0.15);
+        }
+
+        .card-header {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .card-icon {
+            width: 60px;
+            height: 60px;
+            border-radius: 15px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+            color: white;
+        }
+
+        .card-icon.owners { background: linear-gradient(45deg, #667eea, #764ba2); }
+        .card-icon.vehicles { background: linear-gradient(45deg, #f093fb, #f5576c); }
+        .card-icon.signals { background: linear-gradient(45deg, #4facfe, #00f2fe); }
+        .card-icon.violations { background: linear-gradient(45deg, #43e97b, #38f9d7); }
+
+        .card-title {
+            font-size: 1.5rem;
+            font-weight: 600;
+            color: #333;
+        }
+
+        .card-content {
+            margin-bottom: 1.5rem;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 1rem;
+            margin-bottom: 1rem;
+        }
+
+        .stat-item {
+            text-align: center;
+            padding: 1rem;
+            background: rgba(102, 126, 234, 0.1);
+            border-radius: 10px;
+        }
+
+        .stat-number {
+            font-size: 2rem;
+            font-weight: bold;
+            color: #667eea;
+        }
+
+        .stat-label {
+            font-size: 0.9rem;
+            color: #666;
+            margin-top: 0.5rem;
+        }
+
+        .btn {
+            background: linear-gradient(45deg, #667eea, #764ba2);
+            color: white;
+            padding: 0.8rem 1.5rem;
+            border: none;
+            border-radius: 10px;
+            text-decoration: none;
+            font-weight: 600;
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+            cursor: pointer;
+            display: inline-block;
+            text-align: center;
+            width: 100%;
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+        }
+
+        .btn.secondary {
+            background: #eef0ff;
+            color: #4a56d3;
+        }
+
+        .search-section {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            padding: 2rem;
+            margin-bottom: 2rem;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+        }
+
+        .search-section h2 {
+            margin-bottom: 1.5rem;
+            color: #333;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .search-form {
+            display: flex;
+            gap: 1rem;
+            margin-bottom: 1rem;
+        }
+
+        .search-input {
+            flex: 1;
+            padding: 1rem;
+            border: 2px solid #e0e0e0;
+            border-radius: 10px;
+            font-size: 1rem;
+            transition: border-color 0.3s ease;
+        }
+
+        .search-input:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        .search-btn {
+            background: linear-gradient(45deg, #667eea, #764ba2);
+            color: white;
+            padding: 1rem 2rem;
+            border: none;
+            border-radius: 10px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: transform 0.3s ease;
+        }
+
+        .search-btn:hover {
+            transform: translateY(-2px);
+        }
+
+        .results-section {
+            margin-top: 2rem;
+            display: none;
+        }
+
+        .results-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 1rem;
+        }
+
+        .results-table th,
+        .results-table td {
+            padding: 1rem;
+            text-align: left;
+            border-bottom: 1px solid #e0e0e0;
+        }
+
+        .results-table th {
+            background: rgba(102, 126, 234, 0.1);
+            font-weight: 600;
+            color: #333;
+        }
+
+        /* Entity sections */
+        .entity-section {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            padding: 1.25rem;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.08);
+        }
+
+        .entity-section h2 {
+            margin-bottom: 1rem;
+            color: #333;
+        }
+
+        .form-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 1rem;
+            margin-bottom: 1rem;
+        }
+
+        .form-grid label {
+            display: block;
+            font-size: 0.9rem;
+            color: #444;
+            margin-bottom: 0.4rem;
+        }
+
+        .form-grid input, .form-grid select {
+            width: 100%;
+            padding: 0.8rem;
+            border: 2px solid #e0e0e0;
+            border-radius: 10px;
+            font-size: 0.95rem;
+        }
+
+        .save-row {
+            display: flex;
+            justify-content: flex-end;
+        }
+
+        .loading {
+            text-align: center;
+            padding: 2rem;
+            color: #666;
+        }
+
+        .error {
+            background: #ffebee;
+            color: #c62828;
+            padding: 1rem;
+            border-radius: 10px;
+            margin-top: 1rem;
+        }
+
+        .success {
+            background: #e8f5e8;
+            color: #2e7d32;
+            padding: 1rem;
+            border-radius: 10px;
+            margin-top: 1rem;
+        }
+
+        @media (max-width: 768px) {
+            .nav-links {
+                display: none;
+            }
+            
+            .dashboard-header h1 {
+                font-size: 2rem;
+            }
+            
+            .dashboard-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .search-form {
+                flex-direction: column;
+            }
+        }
+    </style>
+</head>
+<body>
+    <nav class="navbar">
+        <div class="nav-container">
+            <div class="logo">
+                <i class="fas fa-traffic-light"></i>
+                Traffic Management System
+            </div>
+            <ul class="nav-links">
+                <li><a href="#home">Home</a></li>
+                <li><a href="#dashboard">Dashboard</a></li>
+                <li><a href="#search">Search</a></li>
+            </ul>
+        </div>
+    </nav>
+
+    <div class="main-content">
+        <!-- Hero Section -->
+        <section class="hero" id="home">
+            <h1>Welcome to Traffic Management System</h1>
+            <p>Efficiently manage traffic data, violations, and vehicle information with our comprehensive database solution</p>
+            
+            <div class="vehicle-logos">
+                <div class="vehicle-icon">
+                    <i class="fas fa-car"></i>
+                    <h3>Vehicles</h3>
+                </div>
+                <div class="vehicle-icon">
+                    <i class="fas fa-motorcycle"></i>
+                    <h3>Motorcycles</h3>
+                </div>
+                <div class="vehicle-icon">
+                    <i class="fas fa-truck"></i>
+                    <h3>Trucks</h3>
+                </div>
+                <div class="vehicle-icon">
+                    <i class="fas fa-bus"></i>
+                    <h3>Buses</h3>
+                </div>
+                <div class="vehicle-icon">
+                    <i class="fas fa-bicycle"></i>
+                    <h3>Bicycles</h3>
+                </div>
+            </div>
+
+            <div class="features" id="features">
+                <h2>System Features</h2>
+                <div class="feature-grid">
+                    <div class="feature-item">
+                        <i class="fas fa-users"></i>
+                        <div>
+                            <h3>Owner Management</h3>
+                            <p>Comprehensive owner information tracking</p>
+                        </div>
+                    </div>
+                    <div class="feature-item">
+                        <i class="fas fa-car-side"></i>
+                        <div>
+                            <h3>Vehicle Database</h3>
+                            <p>Complete vehicle registration system</p>
+                        </div>
+                    </div>
+                    <div class="feature-item">
+                        <i class="fas fa-traffic-light"></i>
+                        <div>
+                            <h3>Traffic Signals</h3>
+                            <p>Real-time traffic signal monitoring</p>
+                        </div>
+                    </div>
+                    <div class="feature-item">
+                        <i class="fas fa-exclamation-triangle"></i>
+                        <div>
+                            <h3>Violation Tracking</h3>
+                            <p>Automated violation detection and fines</p>
+                        </div>
+                    </div>
+                    <div class="feature-item">
+                        <i class="fas fa-search"></i>
+                        <div>
+                            <h3>Advanced Search</h3>
+                            <p>Quick data retrieval and filtering</p>
+                        </div>
+                    </div>
+                    <div class="feature-item">
+                        <i class="fas fa-chart-bar"></i>
+                        <div>
+                            <h3>Analytics</h3>
+                            <p>Comprehensive reporting and insights</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <div class="dashboard-header" id="dashboard">
+            <h1><i class="fas fa-tachometer-alt"></i> Dashboard</h1>
+            <p>Manage your traffic data efficiently</p>
+        </div>
+
+        <div class="dashboard-grid">
+            <!-- Owners Card -->
+            <div class="card">
+                <div class="card-header">
+                    <div class="card-icon owners">
+                        <i class="fas fa-users"></i>
+                    </div>
+                    <div class="card-title">Owners</div>
+                </div>
+                <div class="card-content">
+                    <div class="stats-grid">
+                        <div class="stat-item">
+                            <div class="stat-number" id="owners-count">-</div>
+                            <div class="stat-label">Total Owners</div>
+                        </div>
+                        <div class="stat-item">
+                            <div class="stat-number" id="owners-recent">-</div>
+                            <div class="stat-label">Recent</div>
+                        </div>
+                    </div>
+                </div>
+                <button class="btn" onclick="scrollToSection('owners-section'); loadOwners();">
+                    <i class="fas fa-eye"></i> View All Owners
+                </button>
+            </div>
+
+            <!-- Vehicles Card -->
+            <div class="card">
+                <div class="card-header">
+                    <div class="card-icon vehicles">
+                        <i class="fas fa-car"></i>
+                    </div>
+                    <div class="card-title">Vehicles</div>
+                </div>
+                <div class="card-content">
+                    <div class="stats-grid">
+                        <div class="stat-item">
+                            <div class="stat-number" id="vehicles-count">-</div>
+                            <div class="stat-label">Total Vehicles</div>
+                        </div>
+                        <div class="stat-item">
+                            <div class="stat-number" id="vehicles-types">-</div>
+                            <div class="stat-label">Types</div>
+                        </div>
+                    </div>
+                </div>
+                <button class="btn" onclick="scrollToSection('vehicles-section'); loadVehicles();">
+                    <i class="fas fa-eye"></i> View All Vehicles
+                </button>
+            </div>
+
+            <!-- Traffic Signals Card -->
+            <div class="card">
+                <div class="card-header">
+                    <div class="card-icon signals">
+                        <i class="fas fa-traffic-light"></i>
+                    </div>
+                    <div class="card-title">Traffic Signals</div>
+                </div>
+                <div class="card-content">
+                    <div class="stats-grid">
+                        <div class="stat-item">
+                            <div class="stat-number" id="signals-count">-</div>
+                            <div class="stat-label">Total Signals</div>
+                        </div>
+                        <div class="stat-item">
+                            <div class="stat-number" id="signals-active">-</div>
+                            <div class="stat-label">Active</div>
+                        </div>
+                    </div>
+                </div>
+                <button class="btn" onclick="scrollToSection('signals-section'); loadTrafficSignals();">
+                    <i class="fas fa-eye"></i> View All Signals
+                </button>
+            </div>
+
+            <!-- Violations Card -->
+            <div class="card">
+                <div class="card-header">
+                    <div class="card-icon violations">
+                        <i class="fas fa-exclamation-triangle"></i>
+                    </div>
+                    <div class="card-title">Violations</div>
+                </div>
+                <div class="card-content">
+                    <div class="stats-grid">
+                        <div class="stat-item">
+                            <div class="stat-number" id="violations-count">-</div>
+                            <div class="stat-label">Total Violations</div>
+                        </div>
+                        <div class="stat-item">
+                            <div class="stat-number" id="violations-pending">-</div>
+                            <div class="stat-label">Pending</div>
+                        </div>
+                    </div>
+                </div>
+                <button class="btn" onclick="scrollToSection('violations-section'); loadViolations();">
+                    <i class="fas fa-eye"></i> View All Violations
+                </button>
+            </div>
+        </div>
+
+        <!-- Search Section -->
+        <div class="search-section" id="search">
+            <h2><i class="fas fa-search"></i> Global Search</h2>
+            <div class="search-form">
+                <input type="text" id="searchInput" class="search-input" placeholder="Search across all data or enter SQL query...">
+                <button class="search-btn" onclick="performSearch()">
+                    <i class="fas fa-search"></i> Search
+                </button>
+            </div>
+            <div id="searchResults" class="results-section"></div>
+        </div>
+
+        <!-- Management Layout: Sidebar + Content -->
+        <div class="layout" style="margin-top: 1.5rem;">
+            <aside class="sidebar">
+                <h3>Manage Data</h3>
+                <ul>
+                    <li><a href="#owners-section">Owners</a></li>
+                    <li><a href="#vehicles-section">Vehicles</a></li>
+                    <li><a href="#signals-section">Traffic Signals</a></li>
+                    <li><a href="#violations-section">Violations</a></li>
+                </ul>
+            </aside>
+            <section class="content">
+                <!-- Owners Section -->
+                <div id="owners-section" class="entity-section" style="margin-bottom: 1.5rem;">
+                    <h2><i class="fas fa-users"></i> Owners</h2>
+                    <div class="form-grid">
+                        <div>
+                            <label for="ownerAadhar">Aadhar No</label>
+                            <input id="ownerAadhar" placeholder="e.g., 123412341234" />
+                        </div>
+                        <div>
+                            <label for="ownerName">Owner Name</label>
+                            <input id="ownerName" placeholder="Full Name" />
+                        </div>
+                        <div>
+                            <label for="ownerAddress">Address</label>
+                            <input id="ownerAddress" placeholder="Address" />
+                        </div>
+                        <div>
+                            <label for="ownerContact">Contact No</label>
+                            <input id="ownerContact" placeholder="Phone Number" />
+                        </div>
+                        <div>
+                            <label for="ownerEmail">Email</label>
+                            <input id="ownerEmail" placeholder="name@example.com" />
+                        </div>
+                    </div>
+                    <div class="save-row">
+                        <button class="btn" onclick="saveOwner()"><i class="fas fa-save"></i> Save Owner</button>
+                        <span style="width: 0.5rem;"></span>
+                        <button class="btn secondary" onclick="clearOwnerForm()"><i class="fas fa-eraser"></i> Clear</button>
+                    </div>
+                    <div id="ownersTable" style="margin-top:1rem;"></div>
+                </div>
+
+                <!-- Vehicles Section -->
+                <div id="vehicles-section" class="entity-section" style="margin-bottom: 1.5rem;">
+                    <h2><i class="fas fa-car"></i> Vehicles</h2>
+                    <div class="form-grid">
+                        <div>
+                            <label for="vehicleReg">Registration No</label>
+                            <input id="vehicleReg" placeholder="e.g., KA01AB1234" />
+                        </div>
+                        <div>
+                            <label for="vehicleType">Vehicle Type</label>
+                            <input id="vehicleType" placeholder="e.g., Car" />
+                        </div>
+                        <div>
+                            <label for="vehicleOwnerAadhar">Owner Aadhar No</label>
+                            <input id="vehicleOwnerAadhar" placeholder="Owner's Aadhar No" />
+                        </div>
+                    </div>
+                    <div class="save-row">
+                        <button class="btn" onclick="saveVehicle()"><i class="fas fa-save"></i> Save Vehicle</button>
+                        <span style="width: 0.5rem;"></span>
+                        <button class="btn secondary" onclick="clearVehicleForm()"><i class="fas fa-eraser"></i> Clear</button>
+                    </div>
+                    <div id="vehiclesTable" style="margin-top:1rem;"></div>
+                </div>
+
+                <!-- Traffic Signals Section -->
+                <div id="signals-section" class="entity-section" style="margin-bottom: 1.5rem;">
+                    <h2><i class="fas fa-traffic-light"></i> Traffic Signals</h2>
+                    <div class="form-grid">
+                        <div>
+                            <label for="signalId">Signal ID</label>
+                            <input id="signalId" placeholder="Signal ID" />
+                        </div>
+                        <div>
+                            <label for="signalLocation">Location</label>
+                            <input id="signalLocation" placeholder="Location" />
+                        </div>
+                        <div>
+                            <label for="signalStatus">Status</label>
+                            <select id="signalStatus">
+                                <option value="Working">Working</option>
+                                <option value="Not Working">Not Working</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="save-row">
+                        <button class="btn" onclick="saveSignal()"><i class="fas fa-save"></i> Save Signal</button>
+                        <span style="width: 0.5rem;"></span>
+                        <button class="btn secondary" onclick="clearSignalForm()"><i class="fas fa-eraser"></i> Clear</button>
+                    </div>
+                    <div id="signalsTable" style="margin-top:1rem;"></div>
+                </div>
+
+                <!-- Violations Section -->
+                <div id="violations-section" class="entity-section" style="margin-bottom: 1.5rem;">
+                    <h2><i class="fas fa-exclamation-triangle"></i> Violations</h2>
+                    <div class="form-grid">
+                        <div>
+                            <label for="violationId">Violation ID</label>
+                            <input id="violationId" placeholder="Violation ID" />
+                        </div>
+                        <div>
+                            <label for="violationStatus">Status</label>
+                            <select id="violationStatus">
+                                <option value="Paid">Paid</option>
+                                <option value="Unpaid">Unpaid</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label for="violationFine">Fine Amount (₹)</label>
+                            <input id="violationFine" type="number" placeholder="Amount" />
+                        </div>
+                        <div>
+                            <label for="violationReg">Vehicle Registration No</label>
+                            <input id="violationReg" placeholder="Registration No" />
+                        </div>
+                        <div>
+                            <label for="violationSignal">Signal ID</label>
+                            <input id="violationSignal" placeholder="Signal ID" />
+                        </div>
+                    </div>
+                    <div class="save-row">
+                        <button class="btn" onclick="saveViolation()"><i class="fas fa-save"></i> Save Violation</button>
+                        <span style="width: 0.5rem;"></span>
+                        <button class="btn secondary" onclick="clearViolationForm()"><i class="fas fa-eraser"></i> Clear</button>
+                    </div>
+                    <div id="violationsTable" style="margin-top:1rem;"></div>
+                </div>
+            </section>
+        </div>
+    </div>
+
+    <script>
+        // Load dashboard statistics on page load
+        document.addEventListener('DOMContentLoaded', function() {
+            loadDashboardStats();
+            // Auto-load all entity tables so existing DB data is visible immediately
+            loadOwners();
+            loadVehicles();
+            loadTrafficSignals();
+            loadViolations();
+
+            // Sidebar link bindings to also trigger data loads
+            const linkToLoader = {
+                '#owners-section': loadOwners,
+                '#vehicles-section': loadVehicles,
+                '#signals-section': loadTrafficSignals,
+                '#violations-section': loadViolations,
+            };
+            document.querySelectorAll('.sidebar a[href^="#"]').forEach(a => {
+                a.addEventListener('click', (e) => {
+                    const href = a.getAttribute('href');
+                    if (linkToLoader[href]) {
+                        // slight delay to allow scroll then load
+                        setTimeout(() => linkToLoader[href](), 100);
+                    }
+                });
+            });
+        });
+
+        // Utility: smooth scroll to a section by id
+        function scrollToSection(id) {
+            const target = document.getElementById(id);
+            if (target) {
+                target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            }
+        }
+
+        // Load dashboard statistics
+        async function loadDashboardStats() {
+            try {
+                // Load owners count
+                const ownersResponse = await fetch('/api/owners');
+                const owners = await ownersResponse.json();
+                document.getElementById('owners-count').textContent = owners.length || 0;
+
+                // Load vehicles count
+                const vehiclesResponse = await fetch('/api/vehicles');
+                const vehicles = await vehiclesResponse.json();
+                document.getElementById('vehicles-count').textContent = vehicles.length || 0;
+
+                // Count unique vehicle types
+                const vehicleTypes = new Set(vehicles.map(v => v.Vehicle_Type));
+                document.getElementById('vehicles-types').textContent = vehicleTypes.size || 0;
+
+                // Load traffic signals count
+                const signalsResponse = await fetch('/api/traffic_signals');
+                const signals = await signalsResponse.json();
+                document.getElementById('signals-count').textContent = signals.length || 0;
+
+                // Count working signals (treat 'Working' as active)
+                const activeSignals = signals.filter(s => (s.Status || '').toLowerCase() === 'working').length;
+                document.getElementById('signals-active').textContent = activeSignals || 0;
+
+                // Load violations count
+                const violationsResponse = await fetch('/api/violations');
+                const violations = await violationsResponse.json();
+                document.getElementById('violations-count').textContent = violations.length || 0;
+
+                // Count pending violations
+                const pendingViolations = violations.filter(v => v.Status === 'Pending').length;
+                document.getElementById('violations-pending').textContent = pendingViolations || 0;
+
+            } catch (error) {
+                console.error('Error loading dashboard stats:', error);
+            }
+        }
+
+        // Load owners data
+        async function loadOwners() {
+            try {
+                const response = await fetch('/api/owners');
+                const data = await response.json();
+                renderTable('ownersTable', data);
+            } catch (error) {
+                showError('Error loading owners: ' + error.message);
+            }
+        }
+
+        // Load vehicles data
+        async function loadVehicles() {
+            try {
+                const response = await fetch('/api/vehicles');
+                const data = await response.json();
+                renderTable('vehiclesTable', data);
+            } catch (error) {
+                showError('Error loading vehicles: ' + error.message);
+            }
+        }
+
+        // Load traffic signals data
+        async function loadTrafficSignals() {
+            try {
+                const response = await fetch('/api/traffic_signals');
+                const data = await response.json();
+                renderTable('signalsTable', data);
+            } catch (error) {
+                showError('Error loading traffic signals: ' + error.message);
+            }
+        }
+
+        // Load violations data
+        async function loadViolations() {
+            try {
+                const response = await fetch('/api/violations');
+                const data = await response.json();
+                renderTable('violationsTable', data);
+            } catch (error) {
+                showError('Error loading violations: ' + error.message);
+            }
+        }
+
+        // Render table helper: auto-detect columns if not provided
+        function renderTable(containerId, rows, columns) {
+            const container = document.getElementById(containerId);
+            if (!container) return;
+            if (!rows || rows.length === 0) {
+                container.innerHTML = '<div class="error">No records found</div>';
+                return;
+            }
+            if (!columns || columns.length === 0) {
+                columns = Object.keys(rows[0] || {});
+            }
+            let html = '<table class="results-table">\n<thead><tr>';
+            columns.forEach(col => {
+                html += `<th>${col.replace('_', ' ')}</th>`;
+            });
+            html += '</tr></thead><tbody>';
+            rows.forEach(row => {
+                html += '<tr>';
+                columns.forEach(col => {
+                    html += `<td>${row[col] ?? '-'}</td>`;
+                });
+                html += '</tr>';
+            });
+            html += '</tbody></table>';
+            container.innerHTML = html;
+        }
+
+        // Save handlers
+        async function saveOwner() {
+            const body = {
+                aadhar_no: document.getElementById('ownerAadhar').value.trim(),
+                owner_name: document.getElementById('ownerName').value.trim(),
+                address: document.getElementById('ownerAddress').value.trim(),
+                contact_no: document.getElementById('ownerContact').value.trim(),
+                email: document.getElementById('ownerEmail').value.trim()
+            };
+            await postJson('/api/owners', body, loadOwners);
+        }
+
+        function clearOwnerForm() {
+            document.getElementById('ownerAadhar').value = '';
+            document.getElementById('ownerName').value = '';
+            document.getElementById('ownerAddress').value = '';
+            document.getElementById('ownerContact').value = '';
+            document.getElementById('ownerEmail').value = '';
+        }
+
+        async function saveVehicle() {
+            const body = {
+                registration_no: document.getElementById('vehicleReg').value.trim(),
+                vehicle_type: document.getElementById('vehicleType').value.trim(),
+                aadhar_no: document.getElementById('vehicleOwnerAadhar').value.trim()
+            };
+            await postJson('/api/vehicles', body, loadVehicles);
+        }
+
+        function clearVehicleForm() {
+            document.getElementById('vehicleReg').value = '';
+            document.getElementById('vehicleType').value = '';
+            document.getElementById('vehicleOwnerAadhar').value = '';
+        }
+
+        async function saveSignal() {
+            const body = {
+                signal_id: document.getElementById('signalId').value.trim(),
+                location: document.getElementById('signalLocation').value.trim(),
+                status: document.getElementById('signalStatus').value
+            };
+            await postJson('/api/traffic_signals', body, loadTrafficSignals);
+        }
+
+        function clearSignalForm() {
+            document.getElementById('signalId').value = '';
+            document.getElementById('signalLocation').value = '';
+            document.getElementById('signalStatus').value = 'Working';
+        }
+
+        async function saveViolation() {
+            const body = {
+                violation_id: document.getElementById('violationId').value.trim(),
+                status: document.getElementById('violationStatus').value,
+                fine_amount: document.getElementById('violationFine').value.trim(),
+                registration_no: document.getElementById('violationReg').value.trim(),
+                signal_id: document.getElementById('violationSignal').value.trim()
+            };
+            await postJson('/api/violations', body, loadViolations);
+        }
+
+        function clearViolationForm() {
+            document.getElementById('violationId').value = '';
+            document.getElementById('violationStatus').value = 'Unpaid';
+            document.getElementById('violationFine').value = '';
+            document.getElementById('violationReg').value = '';
+            document.getElementById('violationSignal').value = '';
+        }
+
+        async function postJson(url, body, onSuccess) {
+            try {
+                const res = await fetch(url, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(body)
+                });
+                const json = await res.json();
+                if (!res.ok) {
+                    // Duplicate primary key
+                    if (res.status === 409) {
+                        alert(json.error || 'Duplicate primary key');
+                    } else {
+                        showError(json.error || 'Request failed');
+                    }
+                    return;
+                }
+                // Clear any prior error and refresh list
+                const resultsDiv = document.getElementById('searchResults');
+                if (resultsDiv) { resultsDiv.innerHTML = ''; resultsDiv.style.display = 'none'; }
+                if (typeof onSuccess === 'function') onSuccess();
+                // Refresh dashboard counts as well
+                loadDashboardStats();
+            } catch (e) {
+                showError(e.message);
+            }
+        }
+
+        // Perform search
+        async function performSearch() {
+            const query = document.getElementById('searchInput').value.trim();
+            if (!query) {
+                showError('Please enter a search query');
+                return;
+            }
+
+            const resultsDiv = document.getElementById('searchResults');
+            resultsDiv.style.display = 'block';
+            resultsDiv.innerHTML = '<div class="loading"><i class="fas fa-spinner fa-spin"></i> Searching...</div>';
+
+            try {
+                const response = await fetch(`/api/search?q=${encodeURIComponent(query)}`);
+                const data = await response.json();
+
+                if (data.error) {
+                    showError(data.error);
+                    return;
+                }
+
+                // Check if it's a SQL query result
+                if (data.query_type) {
+                    displaySQLResults(data);
+                } else {
+                    displaySearchResults(data);
+                }
+
+            } catch (error) {
+                showError('Error performing search: ' + error.message);
+            }
+        }
+
+        // Display data in table format
+        function displayData(data, title, columns) {
+            const resultsDiv = document.getElementById('searchResults');
+            resultsDiv.style.display = 'block';
+
+            if (!data || data.length === 0) {
+                resultsDiv.innerHTML = `<div class="error">No ${title.toLowerCase()} found</div>`;
+                return;
+            }
+
+            let html = `<h3>${title} (${data.length} records)</h3>`;
+            html += '<table class="results-table">';
+            html += '<thead><tr>';
+            columns.forEach(col => {
+                html += `<th>${col.replace('_', ' ')}</th>`;
+            });
+            html += '</tr></thead><tbody>';
+
+            data.forEach(item => {
+                html += '<tr>';
+                columns.forEach(col => {
+                    html += `<td>${item[col] || '-'}</td>`;
+                });
+                html += '</tr>';
+            });
+
+            html += '</tbody></table>';
+            resultsDiv.innerHTML = html;
+        }
+
+        // Display search results
+        function displaySearchResults(data) {
+            const resultsDiv = document.getElementById('searchResults');
+            let html = '<h3>Search Results</h3>';
+
+            Object.keys(data).forEach(tableName => {
+                const items = data[tableName];
+                if (items.length > 0) {
+                    html += `<h4>${tableName.replace('_', ' ').toUpperCase()} (${items.length} results)</h4>`;
+                    html += '<table class="results-table">';
+                    html += '<thead><tr><th>ID</th><th>Name</th><th>Description</th></tr></thead><tbody>';
+
+                    items.forEach(item => {
+                        html += `<tr>
+                            <td>${item.id}</td>
+                            <td>${item.name}</td>
+                            <td>${item.description}</td>
+                        </tr>`;
+                    });
+
+                    html += '</tbody></table>';
+                }
+            });
+
+            if (html === '<h3>Search Results</h3>') {
+                html += '<div class="error">No results found</div>';
+            }
+
+            resultsDiv.innerHTML = html;
+        }
+
+        // Display SQL query results
+        function displaySQLResults(data) {
+            const resultsDiv = document.getElementById('searchResults');
+            let html = `<h3>SQL Query Results (${data.query_type})</h3>`;
+
+            if (data.query_type === 'SELECT' && data.data) {
+                html += `<p>Found ${data.row_count} rows</p>`;
+                html += '<table class="results-table">';
+                
+                if (data.columns && data.columns.length > 0) {
+                    html += '<thead><tr>';
+                    data.columns.forEach(col => {
+                        html += `<th>${col}</th>`;
+                    });
+                    html += '</tr></thead>';
+                }
+
+                html += '<tbody>';
+                data.data.forEach(row => {
+                    html += '<tr>';
+                    if (Array.isArray(row)) {
+                        row.forEach(cell => {
+                            html += `<td>${cell || '-'}</td>`;
+                        });
+                    } else {
+                        html += `<td>${row || '-'}</td>`;
+                    }
+                    html += '</tr>';
+                });
+                html += '</tbody></table>';
+            } else {
+                html += `<div class="success">${data.message}</div>`;
+            }
+
+            resultsDiv.innerHTML = html;
+        }
+
+        // Show error message
+        function showError(message) {
+            const resultsDiv = document.getElementById('searchResults');
+            resultsDiv.style.display = 'block';
+            resultsDiv.innerHTML = `<div class="error">${message}</div>`;
+        }
+
+        // Handle Enter key in search input
+        document.getElementById('searchInput').addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') {
+                performSearch();
+            }
+        });
+
+        // Smooth scrolling for navigation links
+        document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+            anchor.addEventListener('click', function (e) {
+                e.preventDefault();
+                const target = document.querySelector(this.getAttribute('href'));
+                if (target) {
+                    target.scrollIntoView({
+                        behavior: 'smooth',
+                        block: 'start'
+                    });
+                }
+            });
+        });
+
+        // Add animation to vehicle icons
+        document.querySelectorAll('.vehicle-icon').forEach(icon => {
+            icon.addEventListener('mouseenter', function() {
+                this.style.transform = 'translateY(-5px) scale(1.05)';
+            });
+            
+            icon.addEventListener('mouseleave', function() {
+                this.style.transform = 'translateY(0) scale(1)';
+            });
+        });
+
+        // Make stat counters clickable
+        document.addEventListener('DOMContentLoaded', () => {
+            const bindings = [
+                { id: 'owners-count', section: 'owners-section', loader: loadOwners },
+                { id: 'vehicles-count', section: 'vehicles-section', loader: loadVehicles },
+                { id: 'signals-count', section: 'signals-section', loader: loadTrafficSignals },
+                { id: 'violations-count', section: 'violations-section', loader: loadViolations },
+            ];
+            bindings.forEach(b => {
+                const el = document.getElementById(b.id);
+                if (el) {
+                    el.style.cursor = 'pointer';
+                    el.title = 'Click to view details';
+                    el.addEventListener('click', () => { scrollToSection(b.section); b.loader(); });
+                }
+            });
+        });
+    </script>
+</body>
+</html>
